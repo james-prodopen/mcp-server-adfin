@@ -60,6 +60,37 @@ def {method_name}(request_data: dict = None) -> types.TextContent:
 
 register_all_apis()
 
+@mcp.prompt()
+def customers_overdue_invoices_report() -> str:
+    """
+    Generate a report identifying customers with overdue invoices and analyzing their complete invoice history.
+    """
+    return """Generate a comprehensive report for customers with overdue invoices. Please follow these steps, using only Adfin MCP tools:
+
+**Step 1 - Get All Overdue Invoices (with pagination)**
+Use the get_api_v1_invoices tool to retrieve all overdue invoices.
+- Input: request_data: {"statuses": "OVERDUE", "page": 0}
+- The default page size is 50 invoices per page
+- Continue fetching subsequent pages by incrementing "page" until you receive fewer than 50 results (indicating the last page)
+
+**Step 2 - Extract Unique Customer IDs**
+From all the overdue invoices collected, extract the unique customer IDs to identify which customers have payment issues.
+
+**Step 3 - Retrieve Complete Invoice History**
+For each unique customer identified in Step 2:
+- Use the get_api_v1_invoices tool with request_data: {"customerId": "<customer_id_from_overdue_list>"}
+- Handle pagination if needed (check if response contains 50 invoices, if so fetch next page)
+
+**Step 4 - Analyze and Report**
+For each customer, aggregate the data to produce the following metrics:
+- Total outstanding balance (sum of unpaid/overdue invoices)
+- Number of overdue invoices vs. current/paid invoices
+- Payment pattern trends (improving, declining, or stable based on recent history)
+- Oldest outstanding invoice date
+- Days overdue for the oldest unpaid invoice
+
+Please present the findings in a structured format, highlighting customers with the highest risk profiles first (most overdue invoices, longest overdue periods, declining payment patterns)."""
+
 
 if __name__ == "__main__":
     mcp.run(transport='stdio')
